@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lovette Custom Leather | Design Studio</title>
+    <style>
+        :root {
+            --leather-brown: #3e2723;
+            --tan: #d7ccc8;
+            --accent: #8d6e63;
+            --paper: #fdfaf6;
+        }
+        body {
+            font-family: 'Georgia', serif;
+            background-color: #efedea;
+            margin: 20px;
+            color: #2c2c2c;
+        }
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 4px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border-top: 10px solid var(--leather-brown);
+        }
+        header { text-align: center; margin-bottom: 30px; }
+        header h1 { letter-spacing: 3px; text-transform: uppercase; color: var(--leather-brown); }
+        
+        .section-title {
+            border-bottom: 1px solid var(--tan);
+            padding-bottom: 5px;
+            margin-top: 30px;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            color: var(--accent);
+        }
+
+        label { display: block; margin-top: 15px; font-weight: bold; }
+        input, select, textarea {
+            width: 100%; padding: 12px; margin-top: 8px;
+            border: 1px solid #ddd; background: #fafafa;
+        }
+
+        /* Pattern & Thread Previews */
+        .visual-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 15px;
+        }
+        .preview-card {
+            background: var(--paper);
+            padding: 15px;
+            border: 1px solid var(--tan);
+            text-align: center;
+        }
+        .pattern-img {
+            width: 100%;
+            height: 120px;
+            object-fit: contain;
+            background: white;
+            border: 1px inset #eee;
+        }
+        
+        .stitch-preview {
+            height: 10px;
+            width: 100%;
+            margin-top: 10px;
+            border-top: 3px dashed #000; /* This will be changed by JS */
+        }
+
+        #imagePreview { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+        .preview-img { width: 60px; height: 60px; object-fit: cover; border-radius: 4px; }
+
+        button {
+            width: 100%; padding: 20px; background: var(--leather-brown);
+            color: white; border: none; font-size: 1.1rem;
+            font-weight: bold; margin-top: 40px; cursor: pointer;
+            text-transform: uppercase; transition: 0.3s;
+        }
+        button:hover { background: #5d4037; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Lovette Custom Leather</h1>
+        <p>Hand-Stitched Heirloom Commission</p>
+    </header>
+
+    <form id="orderForm" action="https://formspree.io/f/xbdplklk" method="POST" enctype="multipart/form-data">
+        
+        <div class="section-title">Client Information</div>
+        <input type="text" name="name" required placeholder="Full Name">
+        <input type="email" name="_replyto" required placeholder="Email Address">
+
+        <div class="section-title">Design Specs</div>
+        <label>Item Selection</label>
+        <select name="item_type" id="itemSelector">
+            <option value="Wallet">Classic Bifold Wallet</option>
+            <option value="CardHolder">Minimalist Card Holder</option>
+            <option value="Belt">Full-Grain Leather Belt</option>
+        </select>
+
+        <div class="visual-grid">
+            <div class="preview-card">
+                <label>Pattern Diagram</label>
+                <div id="patternBox">
+                    <img id="patternDisplay" src="https://via.placeholder.com/150?text=Wallet+Pattern" class="pattern-img" alt="Leather Pattern">
+                </div>
+                <small>Standard workshop layout</small>
+            </div>
+
+            <div class="preview-card">
+                <label>Stitch Color</label>
+                <select name="thread_color" id="threadSelector">
+                    <option value="#ffffff">Cream White</option>
+                    <option value="#000000">Coal Black</option>
+                    <option value="#8B4513">Saddle Brown</option>
+                    <option value="#FF0000">Crimson Red</option>
+                </select>
+                <div id="stitchLine" class="stitch-preview" style="border-top-color: #ffffff;"></div>
+                <small>Hand-waxed poly-thread</small>
+            </div>
+        </div>
+
+        <div class="section-title">Materials & Files</div>
+        <label>Leather Tone Choice</label>
+        <input type="color" name="leather_color" id="leatherPicker" value="#5d4037">
+
+        <label>Upload Reference/Sketches</label>
+        <input type="file" id="fileInput" name="upload" accept="image/*" multiple>
+        <div id="imagePreview"></div>
+
+        <label>Notes (Initials for Embossing, Hardware Finish)</label>
+        <textarea name="message" rows="4" placeholder="Example: Brass buckle, 'K.L.' embossed on the inside..."></textarea>
+
+        <button type="submit" id="submitBtn">Finalize Commission</button>
+    </form>
+</div>
+
+<script>
+    // 1. Thread Color Preview
+    const threadSelector = document.getElementById('threadSelector');
+    const stitchLine = document.getElementById('stitchLine');
+
+    threadSelector.addEventListener('change', () => {
+        stitchLine.style.borderTopColor = threadSelector.value;
+    });
+
+    // 2. Dynamic Pattern Diagram
+    const itemSelector = document.getElementById('itemSelector');
+    const patternDisplay = document.getElementById('patternDisplay');
+
+    const patterns = {
+        'Wallet': 'https://via.placeholder.com/150?text=Bifold+Pattern',
+        'CardHolder': 'https://via.placeholder.com/150?text=T-Pocket+Pattern',
+        'Belt': 'https://via.placeholder.com/150?text=Belt+Taper+Pattern'
+    };
+
+    itemSelector.addEventListener('change', () => {
+        patternDisplay.src = patterns[itemSelector.value];
+    });
+
+    // 3. File Previews
+    const fileInput = document.getElementById('fileInput');
+    const imagePreview = document.getElementById('imagePreview');
+
+    fileInput.addEventListener('change', function() {
+        imagePreview.innerHTML = "";
+        Array.from(this.files).forEach(file => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.classList.add('preview-img');
+                imagePreview.appendChild(img);
+            };
+            reader.readAsDataURL(file);
+        });
+    });
+</script>
+
+</body>
+</html>
